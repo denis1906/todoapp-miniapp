@@ -4,12 +4,20 @@ if (tg) {
   tg.expand();
 }
 
+const API_URL = new URLSearchParams(window.location.search).get("api") || "";
 let tasks = [];
 
-function sendAction(payload) {
-  if (tg) {
-    tg.sendData(JSON.stringify(payload));
-  }
+async function api(method, path, body) {
+  const res = await fetch(API_URL + path, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Init-Data": tg?.initData || "",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
 }
 
 function renderTasks() {
@@ -64,26 +72,30 @@ function renderTasks() {
   stats.textContent = `${doneCount} / ${tasks.length}`;
 }
 
-if (tg) {
-  tg.onEvent("message", (msg) => {
-    try {
-      tasks = JSON.parse(msg.text);
-      renderTasks();
-    } catch (e) {}
-  });
+async function loadTasks() {
+  try {
+    tasks = await api("GET", "/api/tasks");
+    renderTasks();
+  } catch (e) {
+    console.error("Ошибка загрузки задач:", e);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  sendAction({ action: "get" });
+  loadTasks();
 
   const addBtn = document.getElementById("add-btn");
   const newTaskInput = document.getElementById("new-task");
 
-  function addTask() {
+  async function addTask() {
     const text = newTaskInput.value.trim();
-    if (text) {
-      sendAction({ action: "add", text });
-      newTaskInput.value = "";
+    if (!text) return;
+    newTaskInput.value = "";
+    try {
+      tasks = await api("POST", "/api/tasks", { text });
+      renderTasks();
+    } catch (e) {
+      console.error("Ошибка добавления:", e);
     }
   }
 
@@ -92,24 +104,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Enter") addTask();
   });
 
-  document.getElementById("task-list").addEventListener("click", (e) => {
+  document.getElementById("task-list").addEventListener("click", async (e) => {
     const li = e.target.closest(".task-item");
     if (!li) return;
     const id = Number(li.dataset.id);
 
     if (e.target.classList.contains("delete-btn")) {
-      sendAction({ action: "delete", id });
+      try {
+        tasks = await api("DELETE", `/api/tasks/${id}`);
+        renderTasks();
+      } catch (e) {
+        console.error("Ошибка удаления:", e);
+      }
       return;
     }
 
     if (e.target.classList.contains("edit-btn")) {
       const span = li.querySelector(".task-text");
-      const currentText = span.textContent;
-
       const input = document.createElement("input");
       input.type = "text";
       input.className = "edit-input";
-      input.value = currentText;
+      input.value = span.textContent;
 
       const saveBtn = document.createElement("button");
       saveBtn.className = "save-btn";
@@ -125,18 +140,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.classList.contains("save-btn")) {
       const input = li.querySelector(".edit-input");
       const text = input.value.trim();
-      if (text) {
-        sendAction({ action: "edit", id, text });
+      if (!text) return;
+      try {
+        tasks = await api("PATCH", `/api/tasks/${id}/edit`, { text });
+        renderTasks();
+      } catch (e) {
+        console.error("Ошибка редактирования:", e);
       }
       return;
     }
   });
 
-  document.getElementById("task-list").addEventListener("change", (e) => {
+  document.getElementById("task-list").addEventListener("change", async (e) => {
     if (e.target.classList.contains("task-check")) {
       const li = e.target.closest(".task-item");
       const id = Number(li.dataset.id);
-      sendAction({ action: "toggle", id });
+      try {
+        tasks = await api("PATCH", `/api/tasks/${id}/toggle`);
+        renderTasks();
+      } catch (e) {
+        console.error("Ошибка toggle:", e);
+      }
     }
   });
 });
