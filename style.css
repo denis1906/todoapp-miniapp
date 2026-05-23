@@ -1,0 +1,156 @@
+:root {
+  --bg:      var(--tg-theme-bg-color, #0e0e0e);
+  --bg2:     var(--tg-theme-secondary-bg-color, #1a1a1a);
+  --text:    var(--tg-theme-text-color, #e8e8e2);
+  --hint:    var(--tg-theme-hint-color, #888);
+  --accent:  var(--tg-theme-button-color, #c8f060);
+  --btn-txt: var(--tg-theme-button-text-color, #000);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: sans-serif;
+  padding: 16px;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+header h1 {
+  font-size: 1.3rem;
+}
+
+#stats {
+  color: var(--hint);
+  font-size: 0.9rem;
+}
+
+#add-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+#new-task {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+}
+
+#new-task::placeholder {
+  color: var(--hint);
+}
+
+#add-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--btn-txt);
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#task-list {
+  list-style: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg2);
+  margin-bottom: 8px;
+  transition: opacity 0.2s;
+  animation: fadeIn 0.2s ease;
+}
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.task-text {
+  flex: 1;
+  word-break: break-word;
+}
+
+.task-item.done .task-text {
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+.edit-input {
+  flex: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+}
+
+.task-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.task-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.task-actions button:hover {
+  opacity: 1;
+}
+
+#empty-state {
+  text-align: center;
+  color: var(--hint);
+  margin-top: 40px;
+  font-size: 1rem;
+}

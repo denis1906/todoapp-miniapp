@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои задачи</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+
+    <header>
+      <h1>Мои задачи</h1>
+      <span id="stats">0 / 0</span>
+    </header>
+
+    <div id="add-form">
+      <input id="new-task" type="text" placeholder="Новая задача..." maxlength="200">
+      <button id="add-btn">+</button>
+    </div>
+
+    <ul id="task-list"></ul>
+
+    <p id="empty-state">Задач пока нет. Добавь первую! 🎯</p>
+
+  </div>
+</body>
+</html>
